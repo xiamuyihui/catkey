@@ -1,0 +1,9 @@
+# Build outputs
+bin/
+obj/
+*.pdb
+*.cache
+
+# User-specific IDE files
+.vs/
+.idea/
