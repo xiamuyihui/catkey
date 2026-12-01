@@ -16,6 +16,7 @@ namespace KeyPaw
         internal bool ShowKeyBubbles = true;
         internal bool ShowStats = true;
         internal int CatIndex;
+        internal int PhotoSkinIndex;
         internal int ThemeIndex;
         internal int EquipmentIndex;
         internal bool Glasses;
@@ -51,6 +52,7 @@ namespace KeyPaw
                         settings.CustomWidth = width;
                     settings.WindowOpacity = Option(values, 12, 101, settings.WindowOpacity);
                     settings.PhotoStyle = Flag(values, 13, settings.PhotoStyle);
+                    settings.PhotoSkinIndex = Option(values, 14, PhotoSkin.Names.Length, 0);
                 }
             }
             catch (IOException) { }
@@ -73,7 +75,8 @@ namespace KeyPaw
                     ThemeIndex.ToString(CultureInfo.InvariantCulture), EquipmentIndex.ToString(CultureInfo.InvariantCulture),
                     Glasses.ToString(), Headphones.ToString(),
                     CustomWidth.HasValue ? CustomWidth.Value.ToString(CultureInfo.InvariantCulture) : "",
-                    WindowOpacity.ToString(CultureInfo.InvariantCulture), PhotoStyle.ToString()
+                    WindowOpacity.ToString(CultureInfo.InvariantCulture), PhotoStyle.ToString(),
+                    PhotoSkinIndex.ToString(CultureInfo.InvariantCulture)
                 });
                 if (File.Exists(SettingsFile))
                     File.Replace(temporary, SettingsFile, null);

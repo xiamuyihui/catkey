@@ -387,6 +387,9 @@ namespace KeyPaw
                 Choices(settings.PhotoStyle ? "数据面板配色" : "主题皮肤", Array.ConvertAll(PetTheme.All, theme => theme.Name),
                     settings.ThemeIndex, index => ChangeAppearance(() => settings.ThemeIndex = index))
             };
+            if (settings.PhotoStyle)
+                options.Add(Choices("写实猫咪", PhotoSkin.Names, settings.PhotoSkinIndex,
+                    index => ChangeAppearance(() => settings.PhotoSkinIndex = index)));
             if (!settings.PhotoStyle)
             {
                 options.Add(Choices("猫咪", PetCostume.Names, settings.CatIndex,

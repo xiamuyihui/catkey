@@ -30,12 +30,12 @@ namespace KeyPaw
         private readonly PhotoEyelids eyelids;
         private readonly Rect mugRect = Relative(MugCrop, RimOnPhoto);
 
-        internal CoffeePhotoScene(BitmapSource neutral, BitmapSource desk)
+        internal CoffeePhotoScene(BitmapSource neutral, BitmapSource desk, int skin = 0)
         {
             this.neutral = neutral;
             this.desk = desk;
             eyelids = new PhotoEyelids(neutral);
-            var sheet = PetCostume.Asset("FramesCoffee", 225, 248);
+            var sheet = PhotoSkin.Asset("FramesCoffee", 225, 248, skin);
             mug = Cut(IdlePhotoScene.Cell(sheet, 0), MugCrop, MugContour);
             forearm = new CoffeeForeleg(IdlePhotoScene.Cell(sheet, 2));
         }
@@ -163,9 +163,9 @@ namespace KeyPaw
             return image;
         }
 
-        internal static BitmapSource PawFreePhoto()
+        internal static BitmapSource PawFreePhoto(int skin = 0)
         {
-            var sheet = PetCostume.Asset("FramesCoffee", 10, 52);
+            var sheet = PhotoSkin.Asset("FramesCoffee", 10, 52, skin);
             var visual = new DrawingVisual();
             using (var d = visual.RenderOpen())
                 d.DrawImage(IdlePhotoScene.Cell(sheet, 3), new Rect(-4, 4, 512, 512 * SampleScale));

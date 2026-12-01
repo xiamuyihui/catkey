@@ -21,6 +21,7 @@ namespace KeyPaw
         private PetCostume cat;
         private bool laptop, glasses, headphones, showStats, usePhoto;
         private PhotoScene photo;
+        private int photoSkin = -1;
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private readonly InputBubbles bubbles = new InputBubbles();
         private static readonly MouseButtons[] MouseSignals = { MouseButtons.Left, MouseButtons.Right, MouseButtons.Middle,
@@ -66,8 +67,11 @@ namespace KeyPaw
                 desk.Apply(selectedTheme, selectedLaptop);
 
             usePhoto = settings.PhotoStyle;
-            if (usePhoto && photo == null)
-                photo = new PhotoScene();
+            if (usePhoto && (photo == null || photoSkin != settings.PhotoSkinIndex))
+            {
+                photo = new PhotoScene(settings.PhotoSkinIndex);
+                photoSkin = settings.PhotoSkinIndex;
+            }
             theme = selectedTheme;
             cat = PetCostume.All[settings.CatIndex];
             laptop = selectedLaptop;

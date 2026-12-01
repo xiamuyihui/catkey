@@ -21,15 +21,15 @@ namespace KeyPaw
         private readonly BitmapSource[] lowerHead, leftStroke, rightStroke, slidesWithSteps;
         private readonly PhotoEyelids eyelids;
 
-        internal PhotoScene()
+        internal PhotoScene(int skin = 0)
         {
             var keys = PetCostume.Asset("KeyInbetweens", 18, 245);
-            var slides = PetCostume.Asset("MouseInbetweens", 128, 249);
+            var slides = PhotoSkin.Asset("MouseInbetweens", 128, 249, skin);
 
             // Match the fixed laptop edge in all rows with integer pixel offsets.
             int[] rowStart = { 0, 330, 669 };
             for (int i = 0; i < keyboard.Length; i++)
-                keyboard[i] = KeyFrame(keys, new Int32Rect(i % 3 * Width, rowStart[i / 3], Width, Height));
+                keyboard[i] = PhotoSkin.Key(KeyFrame(keys, new Int32Rect(i % 3 * Width, rowStart[i / 3], Width, Height)), skin, i);
 
             var original = MarkLaptop(keyboard[0]);
             var stationary = Pixels(original);
@@ -51,12 +51,12 @@ namespace KeyPaw
 
             // Use one photographed desktop. Each typing exposure contributes only the cat,
             // including the part of its paw that briefly covers the keys.
-            var desk = MakeTypingDesk(mouseRest, Pixels(CoffeePhotoScene.PawFreePhoto()));
+            var desk = MakeTypingDesk(mouseRest, Pixels(CoffeePhotoScene.PawFreePhoto(skin)));
             for (int i = 1; i < keyboard.Length; i++)
                 keyboard[i] = FixHardware(desk, keyboard[i], i - 1);
             keyboard[0] = mouse[MouseAtRest];
             eyelids = new PhotoEyelids(keyboard[0]);
-            other = new IdlePhotoScene(keyboard[0], Image(desk));
+            other = new IdlePhotoScene(keyboard[0], Image(desk), skin);
             lowerHead = IdlePhotoScene.AddSteps(new[] { keyboard[0], keyboard[1], keyboard[2], keyboard[3], keyboard[4] }, 3);
             leftStroke = IdlePhotoScene.AddSteps(new[] { keyboard[4], keyboard[5], keyboard[6] }, 3);
             rightStroke = IdlePhotoScene.AddSteps(new[] { keyboard[4], keyboard[7], keyboard[8] }, 3);
@@ -204,7 +204,7 @@ namespace KeyPaw
 
         // Contact lines traced around the bottom of the chest and both paws in each exposure.
         // Past this line the keyboard, mouse, and desktop are all from the stationary frame.
-        private static readonly Point[][] KeyContacts =
+        internal static readonly Point[][] KeyContacts =
         {
             Contact(30,300, 58,294, 97,297, 133,294, 151,288, 168,280, 207,282, 225,284, 250,279, 268,284, 310,284),
             Contact(30,298, 58,292, 94,294, 125,290, 151,283, 175,272, 204,272, 229,277, 254,282, 275,284, 310,284),
@@ -224,7 +224,7 @@ namespace KeyPaw
             return points;
         }
 
-        private static double[] ContactLine(Point[] profile)
+        internal static double[] ContactLine(Point[] profile)
         {
             var bottom = new double[Width];
             int i = 0;

@@ -14,10 +14,10 @@ namespace KeyPaw
         private readonly PhotoYawn yawn;
         private readonly CoffeePhotoScene coffee;
 
-        internal IdlePhotoScene(BitmapSource ready, BitmapSource desk)
+        internal IdlePhotoScene(BitmapSource ready, BitmapSource desk, int skin = 0)
         {
-            var face = PetCostume.Asset("FramesYawn", 105, 250);
-            coffee = new CoffeePhotoScene(ready, desk);
+            var face = PhotoSkin.Asset("FramesYawn", 105, 250, skin);
+            coffee = new CoffeePhotoScene(ready, desk, skin);
             var resting = Copy(ready);
 
             var faces = new byte[5][];
