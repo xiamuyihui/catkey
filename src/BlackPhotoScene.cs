@@ -13,6 +13,9 @@ namespace KeyPaw
         private readonly BitmapSource[] keys, yawns, coffee, mouse, head;
         private BitmapSource neutral;
         private readonly BitmapSource cup;
+        private readonly BitmapSource equipment;
+        private readonly BitmapSource mouseSprite;
+        private static readonly Transform Placement = new MatrixTransform(1.88,0,0,1.88,25,224);
         private readonly PhotoEyelids eyes;
         private readonly Dictionary<string, BlackFrameBlend> blends = new Dictionary<string, BlackFrameBlend>();
 
@@ -25,6 +28,20 @@ namespace KeyPaw
             mouse = Read("BlackMouseFour", 2, 2);
             head = Read("BlackHead", 2, 2);
             cup = ExtractCup(coffee[0]);
+            equipment = MakeEquipment(keys[2]);
+            mouseSprite = Cut(keys[0], PetTheme.Shape("M 113,393 Q 130,373 166,375 C 195,375 227,380 239,395 Q 244,407 221,410 C 181,414 137,402 113,398 Z"));
+            keys = Foregrounds(keys, false);
+            yawns = Foregrounds(yawns, false);
+            coffee = Foregrounds(coffee, true);
+            mouse = Foregrounds(mouse, false);
+            head = Foregrounds(head, false);
+            neutral = keys[0];
+            Warm("head", new[]{neutral,keys[1],keys[2],keys[3],keys[4]});
+            Warm("left", new[]{keys[4],keys[5],keys[6]});
+            Warm("right", new[]{keys[4],keys[7],keys[8]});
+            Warm("coffee", new[]{neutral,coffee[0],coffee[1],coffee[2],coffee[3]});
+            Warm("mouse", mouse);
+            Warm("yawn", new[]{neutral,yawns[0],yawns[1],yawns[2],yawns[3]});
             // Eyelid coordinates are adapted to this character's own eyes.
             eyes = new PhotoEyelids(neutral, 285, 136, 344, 135);
         }
@@ -32,7 +49,10 @@ namespace KeyPaw
         internal void Draw(DrawingContext d, PetPose pose, double reach, double left, double right,
             double movement, double dx, double dy, double press)
         {
-            d.PushTransform(new MatrixTransform(1.88, 0, 0, 1.88, 25, 224));
+            d.PushTransform(Placement);
+            d.DrawImage(equipment,Stage);
+            double slide=Math.Max(-13,Math.Min(13,dx))*movement;
+            d.DrawImage(mouseSprite,new Rect(90+slide,dy*movement*.25,Width,Height));
             bool drinking = pose.CupGrip > .002 || pose.CupLift > .002;
             if (pose.Yawn > .003)
                 Transition(d,"yawn",new[]{neutral,yawns[0],yawns[1],yawns[2],yawns[3]},pose.Yawn);
@@ -41,19 +61,81 @@ namespace KeyPaw
                     .25 * pose.CupGrip + .75 * pose.CupLift);
             else if (reach > .025)
             {
-                if(reach<.94) Transition(d,"head",new[]{neutral,keys[1],head[0],head[2],head[3]},reach/.94);
-                else if(left>=right) Transition(d,"left",new[]{head[3],keys[4],keys[5],keys[6]},left);
-                else Transition(d,"right",new[]{head[3],keys[7],keys[8],keys[2]},right);
+                if(reach<.94) Transition(d,"head",new[]{neutral,keys[1],keys[3],keys[4]},reach/.94);
+                else if(left>=right) Transition(d,"left",new[]{keys[4],keys[5],keys[6]},left);
+                else Transition(d,"right",new[]{keys[4],keys[7],keys[8]},right);
             }
             else if(movement>.045 || Math.Abs(dx)+Math.Abs(dy)>.25 || press>.06)
                 Transition(d,"mouse",mouse,Math.Max(0,Math.Min(1,.35+(dx-.5*dy)/39)));
             else d.DrawImage(neutral,Stage);
-            d.PushClip(new RectangleGeometry(new Rect(15,375,310,34)));
-            d.DrawImage(coffee[1],Stage);
-            d.Pop();
-            if(!drinking || pose.CupLift<.02) d.DrawImage(cup,Stage);
+            if(!drinking) d.DrawImage(cup,Stage);
             if(!drinking && pose.Yawn<=.003 && reach<.025) eyes.Draw(d,pose.Eyelids);
             d.Pop();
+        }
+
+        private void Warm(string group, BitmapSource[] frames)
+        {
+            for(int i=0;i<frames.Length-1;i++)
+                blends[group+i]=new BlackFrameBlend(frames[i],frames[i+1]);
+        }
+
+        private static BitmapSource Cut(BitmapSource photo,Geometry outline)
+        {
+            var v=new DrawingVisual();using(var d=v.RenderOpen()){
+                d.PushClip(outline);d.DrawImage(photo,Stage);d.Pop();}
+            var b=new RenderTargetBitmap(Width,Height,96,96,PixelFormats.Pbgra32);b.Render(v);b.Freeze();return b;
+        }
+
+        private static BitmapSource MakeEquipment(BitmapSource photo)
+        {
+            var v=new DrawingVisual();
+            using(var d=v.RenderOpen()){
+                var table=PetTheme.Shape("M 27,374 Q 320,348 611,374 C 637,378 640,400 613,409 Q 320,444 29,411 C 3,406 2,381 27,374 Z");
+                var shade=new LinearGradientBrush(Color.FromRgb(204,201,195),Color.FromRgb(175,172,166),90);
+                d.DrawGeometry(shade,null,table);
+                var stone=new CroppedBitmap(photo,new Int32Rect(575,387,33,18));
+                var texture=new ImageBrush(stone){ViewportUnits=BrushMappingMode.Absolute,Viewport=new Rect(0,0,33,18),TileMode=TileMode.FlipXY};
+                d.PushOpacity(.32);d.DrawGeometry(texture,null,table);d.Pop();
+                var laptop=PetTheme.Shape("M 416,175 Q 417,171 423,170 L 604,163 Q 619,160 616,178 L 565,375 Q 563,382 555,385 L 382,409 Q 374,412 368,408 L 231,389 L 231,374 367,355 Z");
+                d.PushClip(laptop);d.DrawImage(photo,Stage);d.Pop();
+            }
+            var b=new RenderTargetBitmap(Width,Height,96,96,PixelFormats.Pbgra32);b.Render(v);b.Freeze();return b;
+        }
+
+        private static BitmapSource[] Foregrounds(BitmapSource[] frames,bool withCup)
+        {
+            var result=new BitmapSource[frames.Length];
+            for(int i=0;i<frames.Length;i++){
+                var data=Pixels(frames[i]);
+                var mask=new bool[Width*Height];
+                for(int y=0;y<Height;y++)for(int x=0;x<Width;x++){
+                    int p=(y*Width+x)*4;
+                    double edge=409-.245*Math.Max(0,y-170);
+                    double light=(data[p]+data[p+1]+data[p+2])/3.0;
+                    bool region=x<edge && y<376 && data[p+3]>0;
+                    double nearX=(x-246)/61.0,nearY=(y-335)/36.0;
+                    double farX=(x-341)/51.0,farY=(y-328)/28.0;
+                    bool limb=x<223 || nearX*nearX+nearY*nearY<1 || farX*farX+farY*farY<1;
+                    bool body=y<312 || (light<100 && limb);
+                    // Include complete blue mug and handle along with the same photographed foreleg.
+                    bool ceramic=withCup && x<342 && y<407 && data[p]>data[p+2]*1.18 && data[p]>data[p+1]*1.04;
+                    mask[y*Width+x]=region&&body || ceramic;
+                }
+                // Fill tiny bright fur, claws and rim highlights within the subject boundary.
+                for(int y=1;y<Height-1;y++)for(int x=1;x<Width-1;x++){
+                    int at=y*Width+x;
+                    if(!mask[at] && mask[at-1]&&mask[at+1]&&mask[at-Width]&&mask[at+Width])mask[at]=true;
+                }
+                for(int k=0;k<mask.Length;k++)if(!mask[k])Array.Clear(data,k*4,4);
+                result[i]=Frozen(data);
+            }
+            return result;
+        }
+
+        private static BitmapSource Frozen(byte[] pixels)
+        {
+            var frame=BitmapSource.Create(Width,Height,96,96,PixelFormats.Pbgra32,null,pixels,Stride);
+            frame.Freeze();return frame;
         }
 
         private void Transition(DrawingContext d,string group,BitmapSource[] frames,double phase)
@@ -64,7 +146,7 @@ namespace KeyPaw
             BlackFrameBlend blend;
             if(!blends.TryGetValue(id,out blend))
             {blend=new BlackFrameBlend(frames[index],frames[index+1]);blends.Add(id,blend);}
-            d.DrawImage(blend.Frame(at-index),Stage);
+            blend.Draw(d,at-index);
         }
 
         private BitmapSource[] Read(string name,int columns,int rows)
@@ -92,27 +174,15 @@ namespace KeyPaw
                     d.DrawImage(cut,new Rect(offsetX,offsetY,cut.PixelWidth,cut.PixelHeight));
                 }
                 var aligned=new RenderTargetBitmap(Width,Height,96,96,PixelFormats.Pbgra32);aligned.Render(visual);
-                result[i]=Hardware(aligned,neutral);
+                result[i]=Hardware(aligned);
                 if(neutral==null && i==0) neutral=result[0];
             }
             return result;
         }
 
-        private static BitmapSource Hardware(BitmapSource image,BitmapSource stationary)
+        private static BitmapSource Hardware(BitmapSource image)
         {
             var moving=Pixels(image);
-            if(stationary!=null)
-            {
-                var fixedPixels=Pixels(stationary);
-                for(int y=0;y<Height;y++)for(int x=0;x<Width;x++)
-                {
-                    double edge=416-.245*Math.Max(0,y-170);
-                    bool equipment=x>=edge || y>=409;
-                    // Preserve the exact deck and table everywhere except the paws' contact band.
-                    if(y>363 && x>324)equipment=true;
-                    if(equipment)Array.Copy(fixedPixels,(y*Width+x)*4,moving,(y*Width+x)*4,4);
-                }
-            }
             var v=new DrawingVisual();
             using(var d=v.RenderOpen())
             {
