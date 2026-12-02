@@ -29,6 +29,12 @@ $resources = @{
     'frame-mouse-inbetweens.png' = 'MouseInbetweens'
     'frame-yawn.png' = 'FramesYawn'
     'frame-coffee.png' = 'FramesCoffee'
+    'black-keys.png' = 'BlackKeys'
+    'black-yawn.png' = 'BlackYawn'
+    'black-coffee.png' = 'BlackCoffee'
+    'black-mouse-four.png' = 'BlackMouseFour'
+    'black-mouse-six.png' = 'BlackMouseSix'
+    'black-head.png' = 'BlackHead'
 }
 $resourceArgs = @($resources.GetEnumerator() | ForEach-Object {
     $assetPath = Join-Path $assetsPath $_.Key

@@ -21,6 +21,7 @@ namespace KeyPaw
         private PetCostume cat;
         private bool laptop, glasses, headphones, showStats, usePhoto;
         private PhotoScene photo;
+        private BlackPhotoScene blackPhoto;
         private int photoSkin = -1;
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private readonly InputBubbles bubbles = new InputBubbles();
@@ -67,9 +68,10 @@ namespace KeyPaw
                 desk.Apply(selectedTheme, selectedLaptop);
 
             usePhoto = settings.PhotoStyle;
-            if (usePhoto && (photo == null || photoSkin != settings.PhotoSkinIndex))
+            if (usePhoto && (photoSkin < 0 || photoSkin != settings.PhotoSkinIndex))
             {
-                photo = new PhotoScene(settings.PhotoSkinIndex);
+                if(settings.PhotoSkinIndex == 1) blackPhoto = new BlackPhotoScene();
+                else photo = new PhotoScene();
                 photoSkin = settings.PhotoSkinIndex;
             }
             theme = selectedTheme;
@@ -258,7 +260,8 @@ namespace KeyPaw
             {
                 double near = typing >= 0 ? left : PhotoStroke(now - leftTap);
                 double far = typing >= 0 ? right : PhotoStroke(now - rightTap);
-                photo.Draw(drawing, pose, keys, near, far, reach, dx, dy, pulse);
+                if(photoSkin == 1) blackPhoto.Draw(drawing, pose, keys, near, far, reach, dx, dy, pulse);
+                else photo.Draw(drawing, pose, keys, near, far, reach, dx, dy, pulse);
             }
             else
                 DrawClassic(drawing, now, pose, left, right * (1 - reach), pulse, dx, dy, reach);

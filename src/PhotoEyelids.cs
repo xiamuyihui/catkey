@@ -16,6 +16,12 @@ namespace KeyPaw
             far = new Lid(neutral, 282, 123, 12, 14);
         }
 
+        internal PhotoEyelids(BitmapSource neutral, int nearX, int nearY, int farX, int farY)
+        {
+            near = new Lid(neutral, nearX, nearY, 14, 13);
+            far = new Lid(neutral, farX, farY, 9, 11);
+        }
+
         internal void Draw(DrawingContext drawing, double closure)
         {
             if (closure <= 0.02)

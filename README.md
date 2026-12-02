@@ -1,6 +1,6 @@
 # 猫爪同频 · KeyPaw
 
-双击 `KeyPaw-2.13.exe`。程序适用于安装了 .NET Framework 4.8 或更高版本的 Windows 10 和 Windows 11。
+双击 `KeyPaw-2.14.exe`。程序适用于安装了 .NET Framework 4.8 或更高版本的 Windows 10 和 Windows 11。
 
 ## 键鼠联动
 
@@ -13,7 +13,7 @@
 
 右键猫咪或通知区域图标，打开「外观 → 画面风格」。
 
-- 「写实猫咪」可以切换灰白猫和黄绿眼黑猫。黑猫配色参考提供的照片，脸型沿用当前动作素材。本版图像生成额度不可用，使用程序内的毛色和眼睛配色转换。选择会自动保存。
+- 「写实猫咪」可以切换灰白猫和黄绿眼黑猫。黑猫采用用户提供的独立动作图集，包含绿色眼睛、耳机和项链，笔记本屏盖带苹果标志。选择会自动保存。
 - 「写实逐帧」以参考照片的侧视构图为基础，窗体背景透明。苹果标志位于屏盖背面，键盘底座和转轴共用同一张设备照片。
 - 低头和双爪落键使用九张键盘素材，抬头沿中间姿态反向播放。鼠标使用同一组肩部与前臂素材的六张姿态，方向反转时逐步滑回，头、耳机、笔记本和远端桌面保持固定。眨眼只改变眼睑区域。哈欠按显示刷新时刻连续计算眼睑、唇缘和下颌的位置，收尾回到原待机姿态。蓝色咖啡杯平时放在桌面左侧，喝咖啡时，同一只前爪握住杯柄，把杯沿送到嘴边。猫咪微张嘴抿一口，再将杯子放回原处。敲键时桌面、键盘和鼠标与待机画面保持同一位置。动作共享同一场景，保持原有比例，并跟随显示刷新节奏。
 - 「经典正面」可切换猫咪、场景和配饰。
@@ -37,6 +37,6 @@
 
 ## 从源码构建
 
-用 Windows PowerShell 运行 `.\Build.ps1 -Destination .\KeyPaw-2.13.exe`。图片已经嵌入单文件可执行程序。
+用 Windows PowerShell 运行 `.\Build.ps1 -Destination .\KeyPaw-2.14.exe`。图片已经嵌入单文件可执行程序。
 
 原头像和另外四只猫的贴图在 `assets/cat-avatar.png` 和 `assets/cat-variants.png`，猫爪在 `assets/paw-avatar.png` 和 `assets/paw-variants.png`。内置图像生成工具使用的提示词记录在 `assets/appearance-prompts.txt`。写实逐帧版的素材在 `assets/frame-key-inbetweens.png`、`assets/frame-mouse-inbetweens.png`、`assets/frame-yawn.png` 和 `assets/frame-coffee.png`。生成提示词在 `assets/frame-animation-prompts.txt`。
