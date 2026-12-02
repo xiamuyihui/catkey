@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Windows.Media.Animation;
 
 namespace KeyPaw
 {
@@ -13,6 +14,24 @@ namespace KeyPaw
         private const double TapDuration = 0.168;
         private readonly DispatcherTimer metrics, idleClock;
         private bool animating;
+        private bool highRefreshActive;
+        private static readonly DependencyProperty FramePhaseProperty = DependencyProperty.Register(
+            "FramePhase", typeof(double), typeof(PetArt),
+            new PropertyMetadata(0.0, (owner, change) => {
+                var art = (PetArt)owner;
+                if (art.highRefreshActive) art.Advance();
+            }));
+        private static readonly DoubleAnimation ActiveFrameClock = MakeFrameClock();
+
+        private static DoubleAnimation MakeFrameClock()
+        {
+            var timeline = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(1)) {
+                RepeatBehavior = RepeatBehavior.Forever
+            };
+            Timeline.SetDesiredFrameRate(timeline, 120);
+            timeline.Freeze();
+            return timeline;
+        }
         private TimeSpan lastRender = TimeSpan.MinValue;
         private readonly IdleMotion idle = new IdleMotion();
         private readonly DeskEquipment desk = new DeskEquipment();
@@ -162,7 +181,11 @@ namespace KeyPaw
             lastFrame = now;
             lastRender = TimeSpan.MinValue;
             animating = true;
-            CompositionTarget.Rendering += RenderFrame;
+            highRefreshActive = usePhoto && photoSkin == 1;
+            if (highRefreshActive)
+                BeginAnimation(FramePhaseProperty, ActiveFrameClock);
+            else
+                CompositionTarget.Rendering += RenderFrame;
             InvalidateVisual();
         }
 
@@ -171,7 +194,12 @@ namespace KeyPaw
             if (!animating)
                 return;
             animating = false;
-            CompositionTarget.Rendering -= RenderFrame;
+            if (highRefreshActive)
+            {
+                highRefreshActive = false;
+                BeginAnimation(FramePhaseProperty, null);
+            }
+            else CompositionTarget.Rendering -= RenderFrame;
         }
 
         private void RenderFrame(object sender, EventArgs args)

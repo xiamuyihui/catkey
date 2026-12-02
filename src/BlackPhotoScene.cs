@@ -9,7 +9,7 @@ namespace KeyPaw
     {
         private const int Width = 640, Height = 427;
         private static readonly Rect Stage = new Rect(0, 0, Width, Height);
-        private readonly BitmapSource equipment, keyboardDesk, lid, lidWithCup, mouseContact;
+        private readonly BitmapSource mouseDesk, keyboardDesk, lid, lidWithCup, mouseContact;
         private readonly BlackFrameBlend[] head, leftKey, rightKey, yawn, drink;
 
         private static readonly Transform Placement = new MatrixTransform(1.88,0,0,1.88,25,224);
@@ -27,10 +27,15 @@ namespace KeyPaw
             var cup = Cut(coffee[0], cupOutline);
             var mouseOutline = PetTheme.Shape("M 127,390 Q 141,377 162,374 L 217,373 Q 245,377 253,390 Q 258,400 240,404 Q 223,411 196,405 L 141,398 Q 128,395 127,393 Z");
             var mouseCat = BlackMatte.Subject(mouse, BlackMatte.Mouse);
-            mouseContact = Composite(Cut(mouse,mouseOutline), mouseCat, 0);
+            var foreleg = PetTheme.Shape("M 68,331 Q 76,304 99,290 Q 122,277 143,298 C 167,318 204,323 228,345 L 260,369 263,417 55,417 Q 60,365 68,331 Z");
+            var cutout = PetTheme.Shape("M 78,346 Q 86,321 108,311 Q 124,300 144,314 C 166,329 202,335 229,351 L 269,368 270,421 66,421 Q 68,374 78,346 Z");
+            var torso = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(Stage), cutout);
+            var fixedCat = Cut(mouseCat, torso);
+            mouseContact = Composite(Cut(mouse,mouseOutline), Cut(mouseCat,foreleg), 0);
             var idleCat = Composite(null, mouseCat, MouseHome);
             var looseMouse = Cut(keys[0], PetTheme.Shape("M 114,393 C 133,373 172,372 202,379 Q 230,383 238,396 Q 242,406 222,409 Q 203,414 177,407 L 123,400 Q 113,398 114,393 Z"));
-            equipment = MakeEquipment(keys[0]);
+            var equipment = MakeEquipment(keys[0]);
+            mouseDesk = Composite(equipment,fixedCat,MouseHome);
             lid = BrandedLid(keys[0], PetTheme.Shape("M 428,180 L 605,165 Q 614,164 612,174 L 565,365 Q 563,374 556,376 L 379,403 Q 366,406 369,394 L 416,197 Q 419,182 428,180 Z"));
             keyboardDesk = Composite(equipment, looseMouse, 43, -3);
             lidWithCup = Composite(lid, cup, 0);
@@ -43,13 +48,13 @@ namespace KeyPaw
                 var subject=BlackMatte.Subject(coffee[i], BlackMatte.Coffee);
                 coffee[i]=i<2 ? subject : Composite(Cut(coffee[i],rim),subject,0);
             }
-            head = Track(idleCat,keys[0],keys[1],keys[3],keys[4]);
-            leftKey = Track(keys[4],keys[5],keys[6]);
-            rightKey = Track(keys[4],keys[7],keys[8]);
-            yawn = Track(idleCat,yawns[0],yawns[1],yawns[2],yawns[3]);
+            head = Track("head",idleCat,keys[0],keys[1],keys[3],keys[4]);
+            leftKey = Track("leftKey",keys[4],keys[5],keys[6]);
+            rightKey = Track("rightKey",keys[4],keys[7],keys[8]);
+            yawn = Track("yawn",idleCat,yawns[0],yawns[1],yawns[2],yawns[3]);
             // Each selectable exposure owns exactly one mug, including both sides of pickup.
-            drink = Track(Composite(idleCat,cup,0),Composite(coffee[0],cup,0),coffee[1],coffee[2],coffee[3]);
-            raster.Register(equipment,keyboardDesk,lid,lidWithCup,mouseContact);
+            drink = Track("drink",Composite(idleCat,cup,0),Composite(coffee[0],cup,0),coffee[1],coffee[2],coffee[3]);
+            raster.Register(mouseDesk,keyboardDesk,lid,lidWithCup,mouseContact);
             eyes = new PhotoEyelids(mouseCat,266,155,318,152);
 
         }
@@ -63,7 +68,7 @@ namespace KeyPaw
 
             bool drinking = pose.Yawn <= .003 && (pose.CupGrip > .002 || pose.CupLift > .002);
             bool atMouse = pose.Yawn <= .003 && !drinking && reach <= .025;
-            d.DrawImage(raster.Get(atMouse ? equipment : keyboardDesk),Stage);
+            d.DrawImage(raster.Get(atMouse ? mouseDesk : keyboardDesk),Stage);
             if (atMouse)
             {
                 // Wrist and device share the original contact pixels and the very same displacement.
@@ -72,7 +77,7 @@ namespace KeyPaw
                 d.DrawImage(raster.Get(mouseContact),new Rect(x,y,Width,Height));
                 if (pose.Eyelids > .02)
                 {
-                    d.PushTransform(new TranslateTransform(x,y));
+                    d.PushTransform(new TranslateTransform(MouseHome,0));
                     eyes.Draw(d,pose.Eyelids);
                     d.Pop();
                 }
@@ -91,8 +96,29 @@ namespace KeyPaw
             d.Pop();
         }
 
-        private BlackFrameBlend[] Track(params BitmapSource[] frames)
+        private BlackFrameBlend[] Track(string name, params BitmapSource[] endpoints)
         {
+            var atlas = PetCostume.Asset("Between-" + name, 0);
+            const int cropWidth = 416;
+            const int subdivisions = 4;
+            var frames = new BitmapSource[(endpoints.Length - 1) * subdivisions + 1];
+            for (int i = 0; i < endpoints.Length - 1; i++)
+            {
+                frames[i * subdivisions] = endpoints[i];
+                for (int step = 1; step < subdivisions; step++)
+                {
+                    var bounds = new Int32Rect((step - 1) * cropWidth, i * Height, cropWidth, Height);
+                    var slice = new CroppedBitmap(atlas, bounds);
+                    var visual = new DrawingVisual();
+                    using (var context = visual.RenderOpen())
+                        context.DrawImage(slice, new Rect(0, 0, cropWidth, Height));
+                    var frame = new RenderTargetBitmap(Width, Height, 96, 96, PixelFormats.Pbgra32);
+                    frame.Render(visual);
+                    frame.Freeze();
+                    frames[i * subdivisions + step] = frame;
+                }
+            }
+            frames[frames.Length - 1] = endpoints[endpoints.Length - 1];
             raster.Register(frames);
             var track = new BlackFrameBlend[frames.Length-1];
             for(int i=0;i<track.Length;i++) track[i]=new BlackFrameBlend(frames[i],frames[i+1]);

@@ -7,7 +7,7 @@ using System.Windows;
 [assembly: AssemblyTitle("猫爪同频")]
 [assembly: AssemblyProduct("猫爪同频")]
 [assembly: AssemblyDescription("跟随键鼠动作的 Windows 桌面猫")]
-[assembly: AssemblyVersion("2.16.0.0")]
+[assembly: AssemblyVersion("2.17.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace KeyPaw
