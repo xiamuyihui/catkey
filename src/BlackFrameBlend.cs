@@ -11,13 +11,13 @@ namespace KeyPaw
     {
         private const int Width=640,Height=427,Stride=Width*4;
         private readonly BitmapSource first,second;
-        private readonly byte[] a,b;
+
         private readonly int shiftX,shiftY;
 
         internal BlackFrameBlend(BitmapSource first,BitmapSource second)
         {
             this.first=first;this.second=second;
-            a=Read(first);b=Read(second);
+            var a=Read(first);var b=Read(second);
             int bestX=0,bestY=0;long best=long.MaxValue;
             // One displacement is estimated for the entire subject, with a bounded travel.
             for(int dy=-6;dy<=6;dy++)for(int dx=-6;dx<=6;dx++){
@@ -32,7 +32,7 @@ namespace KeyPaw
             shiftX=bestX;shiftY=bestY;
         }
 
-        internal void Draw(DrawingContext drawing,double progress)
+        internal void Draw(DrawingContext drawing,double progress,BlackRasterCache cache)
         {
             double t=Math.Max(0,Math.Min(1,progress));
             bool fromFirst=t<.5;
@@ -40,10 +40,10 @@ namespace KeyPaw
             // exposure, preserving the exact photographic proportions through the wrist.
             double x=fromFirst?t*shiftX:-(1-t)*shiftX;
             double y=fromFirst?t*shiftY:-(1-t)*shiftY;
-            if(t==0||t==1){x=0;y=0;}
-            drawing.PushTransform(new TranslateTransform(x,y));
-            drawing.DrawImage(fromFirst?first:second,new Rect(0,0,Width,Height));
-            drawing.Pop();
+
+
+            drawing.DrawImage(cache.Get(fromFirst?first:second),new Rect(x,y,Width,Height));
+
         }
 
         private static byte[] Read(BitmapSource source)

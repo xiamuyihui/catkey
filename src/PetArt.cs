@@ -260,7 +260,11 @@ namespace KeyPaw
             {
                 double near = typing >= 0 ? left : PhotoStroke(now - leftTap);
                 double far = typing >= 0 ? right : PhotoStroke(now - rightTap);
-                if(photoSkin == 1) blackPhoto.Draw(drawing, pose, keys, near, far, reach, dx, dy, pulse);
+                if(photoSkin == 1)
+                {
+                    blackPhoto.SetDisplayWidth(scale * 1.88 * 640 * VisualTreeHelper.GetDpi(this).DpiScaleX);
+                    blackPhoto.Draw(drawing, pose, keys, near, far, reach, dx, dy, pulse);
+                }
                 else photo.Draw(drawing, pose, keys, near, far, reach, dx, dy, pulse);
             }
             else
